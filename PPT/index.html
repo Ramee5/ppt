@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piedra Papel Tijera</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("img/fondo.jpg") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+    }
+
+    h1 {
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      background: linear-gradient(145deg, #1e1e1e, #3a3a3a);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      padding: 15px 25px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .button:hover {
+      background: linear-gradient(145deg, #2e2e2e, #4a4a4a);
+      transform: translateY(-3px);
+    }
+
+    .scoreboard {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 15px;
+      padding: 20px;
+      color: white;
+      margin-top: 20px;
+      box-shadow: inset 0 0 15px rgba(255,255,255,0.3);
+    }
+
+    .mic-button {
+      background: #ff1a1a;
+      border: none;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      cursor: pointer;
+      margin: 15px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 36px;
+      transition: background 0.3s, transform 0.2s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+
+    .mic-button.on {
+      background: #00e600;
+    }
+
+    .mic-button:hover {
+      transform: scale(1.1);
+    }
+
+    #estado {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+    }
+
+    /* Estilo para jugadas con animación */
+    #jugadas {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      align-items: center;
+      color: white;
+      font-size: 60px;
+    }
+
+    .emoji {
+      font-size: 80px;
+      opacity: 0;
+      transform: scale(0.5);
+      animation: aparecer 0.6s forwards;
+    }
+
+    @keyframes aparecer {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Piedra Papel Tijera</h1>
+
+    <!-- Botón de micrófono -->
+    <button id="micButton" class="mic-button">
+      🎤
+    </button>
+    <div id="estado">🔴 Micrófono apagado</div>
+
+    <!-- Botones de control -->
+    <div class="buttons">
+      <button class="button" onclick="jugar('piedra')">✊ Piedra</button>
+      <button class="button" onclick="jugar('papel')">🖐️ Papel</button>
+      <button class="button" onclick="jugar('tijera')">✌️ Tijera</button>
+      <button class="button" onclick="jugadaAnterior()">🔄 Repetir jugada anterior</button>
+      <button class="button" onclick="resetGame()">🔁 Reset</button>
+    </div>
+
+    <!-- Contenedor marcador -->
+    <div class="scoreboard">
+      <p id="resultado">Esperando tu jugada...</p>
+      <p id="marcador">Jugador: 0 | CPU: 0</p>
+    </div>
+
+    <!-- Contenedor para mostrar jugadas -->
+    <div id="jugadas"></div>
+  </div>
+
+  <script>
+    let jugador = 0;
+    let cpu = 0;
+    let ultimaJugada = null;
+
+    const jugadasDiv = document.getElementById("jugadas");
+
+    function jugar(eleccion) {
+      ultimaJugada = eleccion;
+      const opciones = ['piedra', 'papel', 'tijera'];
+      const eleccionCPU = opciones[Math.floor(Math.random() * 3)];
+      let resultado = "";
+
+      // Diccionario de emojis (podés reemplazar por imágenes si querés)
+      const iconos = {
+        piedra: "✊",
+        papel: "🖐️",
+        tijera: "✌️"
+      };
+
+      if (eleccion === eleccionCPU) {
+        resultado = "🤝 Empate! Ambos eligieron " + eleccion;
+      } else if (
+        (eleccion === "piedra" && eleccionCPU === "tijera") ||
+        (eleccion === "papel" && eleccionCPU === "piedra") ||
+        (eleccion === "tijera" && eleccionCPU === "papel")
+      ) {
+        jugador++;
+        resultado = "✅ Ganaste! " + eleccion + " vence a " + eleccionCPU;
+      } else {
+        cpu++;
+        resultado = "❌ Perdiste! " + eleccionCPU + " vence a " + eleccion;
+      }
+
+      // Mostrar resultado de texto
+      document.getElementById("resultado").innerText = resultado;
+      document.getElementById("marcador").innerText = `Jugador: ${jugador} | CPU: ${cpu}`;
+
+      // Mostrar emojis con animación
+      jugadasDiv.innerHTML = `
+        <div class="emoji">${iconos[eleccion]}</div>
+        <div style="font-size:40px;">VS</div>
+        <div class="emoji">${iconos[eleccionCPU]}</div>
+      `;
+    }
+
+    function jugadaAnterior() {
+      if (ultimaJugada) {
+        jugar(ultimaJugada);
+      } else {
+        document.getElementById("resultado").innerText = "Aún no has hecho ninguna jugada!";
+      }
+    }
+
+    function resetGame() {
+      jugador = 0;
+      cpu = 0;
+      ultimaJugada = null;
+      document.getElementById("resultado").innerText = "Esperando tu jugada...";
+      document.getElementById("marcador").innerText = `Jugador: ${jugador} | CPU: ${cpu}`;
+      jugadasDiv.innerHTML = "";
+    }
+
+    // micrófono (demo encendido/apagado con clase on)
+    const micButton = document.getElementById("micButton");
+    const estado = document.getElementById("estado");
+
+    micButton.addEventListener("click", () => {
+      micButton.classList.toggle("on");
+      if (micButton.classList.contains("on")) {
+        estado.innerText = "🟢 Escuchando...";
+        // Aquí se puede integrar reconocimiento de voz
+      } else {
+        estado.innerText = "🔴 Micrófono apagado";
+      }
+    });
+  </script>
+</body>
+</html>
